@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gut gefragt ist halb gekocht – Prompting für Lehrkräfte in Gastronomie und Lebensmittelhandwerk</title>
+<!--
+=====================================================================
+  E-LEARNING „HOW TO PROMPT“ – Berufsschule Gastronomie & Lebensmittelhandwerk
+  Zielgruppe: Lehrkräfte (Köche, Hotel-/Restaurantfachleute, Fachkräfte
+  Gastronomie, Bäcker:innen, Konditor:innen, Fleischer:innen, Fachverkauf
+  im Lebensmittelhandwerk), KI-Einsteiger:innen. Dauer ca. 5 Minuten (7 Fragen).
+=====================================================================
+  PRINZIP: Jede Station = kurze Situation aus dem Berufsschulalltag →
+           Frage ankreuzen → „Antwort prüfen“ → Erklärung + Beispiel-Prompt.
+           Bestanden ab 5 von 7. Falsche Fragen können wiederholt werden.
+
+  EINSATZ IM LMS (Moodle, mebis, itslearning, ILIAS …)
+  - Eine eigenständige Datei: kein Internet, keine externen Schriften,
+    kein Tracking, keine Datenübertragung (DSGVO-freundlich).
+  - Hochladen als „Datei“ / „Textseite“ / „Webseite“.
+
+  BILDER
+  - Alle Bilder sind als Illustrationen (SVG) direkt eingebaut.
+  - Eigene Bilder verwenden: im jeweiligen <figure class="szene"> das <svg>…</svg>
+    durch <img src="bilder/DATEINAME.jpg" alt="Beschreibung"> ersetzen.
+    Die Kommentare „BILD: …“ über jeder Szene nennen Dateinamen + Motivvorschlag.
+  - Empfehlung: flache Illustrationen, keine Fotos echter Auszubildender,
+    Querformat ca. 16:10, Lehrkräfte ca. 50–60 Jahre, Küche/Backstube/Service.
+
+  PDF
+  - Am Ende Name eintragen → „Handout als PDF erstellen“ → im Druckfenster
+    „Als PDF speichern“. Gedruckt wird NUR das einseitige Handout (A4).
+=====================================================================
+-->
+<style>
+  :root{
+    --ink:#14213d; --muted:#3d4a63; --bg:#fff; --soft:#f2f5fa; --line:#c4cede;
+    --accent:#0b5cad; --accent-dark:#083f78; --accent-soft:#e3eefa;
+    --good:#1a6b37; --good-bg:#e6f3eb; --bad:#a12318; --bad-bg:#fbebea;
+    --warn:#7a4f00; --warn-bg:#fff3d3; --focus:#ffbf47; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--soft);color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:1.25rem;line-height:1.55}
+  h1,h2,h3{line-height:1.25;margin:0 0 .5em}
+  h1{font-size:2.3rem} h2{font-size:1.7rem} h3{font-size:1.3rem}
+  p{margin:0 0 .9em}
+  :focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+  .ico{width:1.3em;height:1.3em;vertical-align:-.28em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+  /* Kopf */
+  .kopf{background:var(--accent-dark);color:#fff;padding:.8rem 1.2rem}
+  .kopf-innen{max-width:980px;margin:0 auto;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center;justify-content:space-between}
+  .kopf-titel{font-weight:700;font-size:1.15rem;display:flex;gap:.5rem;align-items:center}
+  .fortschritt{flex:1 1 260px;max-width:420px}
+  .fortschritt-text{font-size:1rem;margin-bottom:.25rem}
+  .balken{height:14px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden}
+  .balken span{display:block;height:100%;width:0;background:var(--focus);transition:width .3s}
+  .js-only{display:none} .js .js-only{display:block}
+
+  main{max-width:980px;margin:0 auto;padding:1.5rem 1.2rem 1rem}
+  .folie{background:var(--bg);border-radius:var(--radius);padding:1.8rem 2rem 1.5rem;margin-bottom:1.5rem;box-shadow:0 2px 10px rgba(20,33,61,.08)}
+  .folie h1,.folie h2{outline:none}
+  .thema{display:inline-flex;gap:.4rem;align-items:center;background:var(--accent-soft);color:var(--accent-dark);font-weight:700;font-size:1rem;padding:.2rem .8rem;border-radius:99px;margin-bottom:.7rem}
+  .thema.ds{background:var(--warn-bg);color:var(--warn)}
+  .lead{font-size:1.35rem}
+  .kopfzeile{display:grid;grid-template-columns:1fr 260px;gap:1.5rem;align-items:center;margin-bottom:.6rem}
+  @media (max-width:760px){.kopfzeile{grid-template-columns:1fr}.kopfzeile .szene{max-width:280px}.folie{padding:1.3rem 1.1rem}h1{font-size:1.9rem}h2{font-size:1.5rem}}
+
+  /* Szenen (Illustrationen) */
+  figure.szene{margin:0}
+  figure.szene svg,figure.szene img{display:block;width:100%;height:auto;border-radius:var(--radius)}
+
+  /* Situation & Prompt */
+  .situation{background:var(--soft);border-radius:12px;padding:.8rem 1rem;margin-bottom:1rem}
+  .prompt{font-family:Consolas,"Courier New",monospace;font-size:1.05rem;background:#fff;border:2px solid var(--line);border-radius:10px;padding:.6rem .9rem;display:block;margin:.3rem 0}
+
+  /* Frage */
+  fieldset.frage{border:0;padding:0;margin:0}
+  fieldset.frage legend{font-weight:700;font-size:1.35rem;margin-bottom:.3rem;padding:0}
+  .mehrfach{display:inline-block;font-size:1rem;font-weight:700;color:var(--warn);background:var(--warn-bg);border-radius:8px;padding:.1rem .6rem;margin-bottom:.4rem}
+  .option{position:relative;display:flex;gap:.8rem;align-items:flex-start;padding:.75rem 1rem;border:2px solid var(--line);border-radius:12px;margin:.55rem 0;cursor:pointer;font-size:1.12rem;background:#fff}
+  .option input{width:1.55rem;height:1.55rem;margin-top:.12rem;flex:none;accent-color:var(--accent)}
+  .option:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+  .option .bu{font-weight:700;min-width:1.2em}
+  .frage .option.ist-richtig{border-color:var(--good);background:var(--good-bg)}
+  .frage .option.ist-falsch{border-color:var(--bad);background:var(--bad-bg)}
+  .option .marke{margin-left:auto;font-weight:700;font-size:.95rem;white-space:nowrap;padding-left:.6rem}
+  .option.ist-richtig .marke{color:var(--good)} .option.ist-falsch .marke{color:var(--bad)}
+  .gesperrt .option{cursor:default}
+  .zeile-btn{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin-top:.8rem}
+  .hinweis-fehlt{color:var(--bad);font-weight:700}
+
+  /* Erklärung */
+  .erklaerung{border-radius:var(--radius);padding:1rem 1.2rem;margin-top:1.1rem;border-left:8px solid var(--accent);background:var(--accent-soft)}
+  .js .erklaerung:not(.offen){display:none}
+  .erklaerung .urteil{font-size:1.3rem;font-weight:700;margin-bottom:.4rem}
+  .erklaerung.richtig{border-color:var(--good)} .erklaerung.richtig .urteil{color:var(--good)}
+  .erklaerung.falsch{border-color:var(--bad)} .erklaerung.falsch .urteil{color:var(--bad)}
+  .sogehts{margin-top:.6rem;font-weight:700;display:flex;gap:.4rem;align-items:center}
+  .merke{margin-top:.7rem;padding:.6rem .9rem;background:#fff;border-radius:10px;font-weight:700}
+  .merke.ds{background:var(--warn-bg);color:var(--warn)}
+
+  /* Start / Ende */
+  .start-info{display:flex;flex-wrap:wrap;gap:.6rem;margin:0 0 1.2rem;padding:0;list-style:none}
+  .start-info li{background:var(--accent-soft);color:var(--accent-dark);font-weight:700;border-radius:99px;padding:.3rem 1rem;font-size:1.05rem;display:flex;gap:.4rem;align-items:center}
+  .zwei{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:center}
+  @media (max-width:760px){.zwei{grid-template-columns:1fr}}
+  .ergebnis-box{font-size:1.3rem;border-radius:var(--radius);padding:1rem 1.2rem;margin-bottom:1rem}
+  .ergebnis-box.ok{background:var(--good-bg);border-left:8px solid var(--good)}
+  .ergebnis-box.nok{background:var(--bad-bg);border-left:8px solid var(--bad)}
+  label.feld{display:block;font-weight:700;margin-bottom:.3rem}
+  input[type=text]{font:inherit;font-size:1.3rem;width:100%;max-width:520px;padding:.7rem .9rem;border:3px solid var(--muted);border-radius:12px}
+  .hinweistext{font-size:1.05rem;color:var(--muted)}
+  .meldung{font-weight:700;color:var(--bad);min-height:1.5em}
+
+  .btn{font:inherit;font-size:1.2rem;font-weight:700;min-height:58px;padding:.6rem 1.6rem;border-radius:12px;border:3px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;display:inline-flex;gap:.5rem;align-items:center}
+  .btn:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
+  .btn.zweit{background:#fff;color:var(--accent-dark)} .btn.zweit:hover{background:var(--accent-soft)}
+  .btn:disabled{opacity:.4;cursor:default}
+  .navi{max-width:980px;margin:0 auto;padding:0 1.2rem 2rem;justify-content:space-between;gap:1rem}
+  .js .navi{display:flex}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+  /* =================== HANDOUT =================== */
+  .handout-wrap{max-width:980px;margin:0 auto 2rem;padding:0 1.2rem}
+  .handout-vorschau-titel{font-size:1.3rem;font-weight:700;margin:0 0 .6rem}
+  #handout{background:#fff;color:#14213d;max-width:840px;margin:0 auto;padding:26px 30px;box-shadow:0 4px 18px rgba(20,33,61,.18);font-size:12.5px;line-height:1.38;border-radius:4px}
+  #handout h2{font-size:21px;margin:0}
+  #handout h3{font-size:14px;margin:0 0 5px;display:flex;gap:6px;align-items:center;color:var(--accent-dark)}
+  #handout .ico{width:17px;height:17px;vertical-align:-3px}
+  #handout ul,#handout ol{margin:0;padding-left:17px} #handout li{margin-bottom:2px}
+  .h-kopf{display:flex;justify-content:space-between;align-items:stretch;gap:14px;background:var(--accent-dark);color:#fff;border-radius:8px;padding:11px 15px;margin-bottom:10px}
+  .h-kopf .unter{font-size:12.5px;margin-top:2px}
+  .h-zertifikat{background:#fff;color:var(--ink);border-radius:6px;padding:7px 11px;min-width:250px;font-size:12px}
+  .h-zertifikat b{display:flex;gap:5px;align-items:center;color:var(--good);font-size:13px;margin-bottom:3px}
+  .h-zeile{display:flex;gap:6px;align-items:baseline;margin-top:3px}
+  .h-linie{flex:1;border-bottom:1.5px solid var(--ink);min-height:17px;font-weight:700;font-size:13.5px;padding-left:4px}
+  .h-grid{display:grid;gap:10px;margin-bottom:10px}
+  .h-g3{grid-template-columns:1.1fr 1fr 150px} .h-g2{grid-template-columns:1fr 1fr}
+  .h-feld{border:1.5px solid var(--line);border-radius:8px;padding:8px 11px}
+  .h-feld.gut{background:var(--good-bg);border-color:#9fcdb0} .h-feld.nein{background:var(--bad-bg);border-color:#e3a6a1}
+  .h-feld.warn{background:var(--warn-bg);border-color:#e0c374} .h-feld.blau{background:var(--accent-soft);border-color:#a9c4e6}
+  .h-feld.nein h3{color:var(--bad)} .h-feld.gut h3{color:var(--good)} .h-feld.warn h3{color:var(--warn)}
+  .h-szenen{display:flex;flex-direction:column;gap:6px}
+  .h-szenen svg{width:100%;height:auto;border-radius:6px}
+  .h-bsp{border-radius:6px;padding:5px 8px;font-size:11.5px}
+  .h-bsp.ohne{background:var(--bad-bg);border-left:4px solid var(--bad)}
+  .h-bsp.mit{background:var(--good-bg);border-left:4px solid var(--good);margin-top:4px}
+  .h-bsp b{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;margin-right:4px}
+  .h-fuss{border-top:2px solid var(--accent);padding-top:7px;display:flex;justify-content:space-between;gap:12px;font-size:11.5px}
+  .h-fuss .h-merk{font-weight:700;font-size:13px}
+  @media (max-width:700px){#handout{padding:14px}.h-g3,.h-g2{grid-template-columns:1fr}.h-kopf{flex-direction:column}}
+
+  @media print{
+    @page{size:A4 portrait;margin:9mm}
+    html,body{background:#fff}
+    body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .kopf,main,.navi,.handout-vorschau-titel{display:none!important}
+    .handout-wrap,.handout-wrap[hidden]{display:block!important;padding:0;margin:0;max-width:none}
+    #handout{box-shadow:none;max-width:none;width:100%;padding:0;margin:0;font-size:9.9pt;border-radius:0}
+    #handout h2{font-size:16pt} #handout h3{font-size:10.8pt}
+    .h-bsp{font-size:9.2pt} .h-zertifikat{font-size:9.6pt}
+    .h-grid{break-inside:avoid}
+  }
+
+  /* Ergebnis-Vorschau in Erklärungen */
+  .vorschau{background:#fff;border:2px dashed #9aa6ba;border-radius:10px;padding:.6rem .9rem;margin:.4rem 0;font-size:1rem}
+  .vorschau b{color:var(--accent-dark)}
+
+  /* Handout: Prompt-Bauplan */
+  .h-bauplan{border:2.5px solid var(--accent);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+  .h-bauplan>h3{font-size:16.5px!important}
+  .h-w{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 8px}
+  .h-w div{border-radius:8px;padding:7px 9px;font-size:12px}
+  .h-w b{display:block;font-size:17px;letter-spacing:.02em}
+  .h-w i{display:block;font-style:normal;color:#3d4a63;font-size:11.5px;margin-top:3px}
+  .w1{background:#dbe8f8;border-left:5px solid #0b5cad} .w1 b{color:#083f78}
+  .w2{background:#e0f1e6;border-left:5px solid #1a6b37} .w2 b{color:#1a6b37}
+  .w3{background:#fff0c9;border-left:5px solid #b7791f} .w3 b{color:#7a4f00}
+  .w4{background:#efe4f8;border-left:5px solid #6b3fa0} .w4 b{color:#55307f}
+  .h-beispielprompt{font-size:12.5px;line-height:1.75;background:#fafbfd;border-radius:8px;padding:6px 9px;border:1px solid var(--line)}
+  .h-beispielprompt span{padding:2px 4px;border-radius:4px}
+  .h-beispielprompt .w1,.h-beispielprompt .w2,.h-beispielprompt .w3,.h-beispielprompt .w4{border-left:0}
+  .h-tipps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .h-tipps span{background:var(--accent-soft);color:var(--accent-dark);font-weight:700;border-radius:99px;padding:3px 10px;font-size:11.5px}
+  .h-ohne{font-size:11.5px;margin-top:6px;color:#3d4a63}
+  .h-g3b{grid-template-columns:1fr 1fr 1fr}
+  @media (max-width:700px){.h-w,.h-g3b{grid-template-columns:1fr 1fr}}
+  @media print{.h-bauplan{padding:12px 14px}.h-bauplan>h3{font-size:14pt!important}.h-beispielprompt{font-size:11.2pt;line-height:1.85;padding:8px 10px}.h-w{gap:10px}.h-w div{font-size:10.6pt;padding:9px 10px}.h-w b{font-size:16pt}.h-w i{font-size:10pt}.h-tipps span{font-size:10pt;padding:4px 11px}.h-ohne{font-size:10pt}}
+  ul.liste{padding-left:0;list-style:none;margin:0 0 .6rem}
+  ul.liste li{display:flex;gap:.5rem;align-items:flex-start;margin-bottom:.35rem}
+  ul.liste li .ico{margin-top:.15em;color:var(--good)}
+</style>
+</head>
+<body>
+
+<!-- ===================== ICONS + ILLUSTRATIONEN (SVG) ===================== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-ki" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M19 3v3M17.5 4.5h3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7.5 12.5l3 3 6-6.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-quiz" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M12 10v6M9.5 13.5L12 16l2.5-2.5"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-6 4z"/></symbol>
+  <symbol id="i-haube" viewBox="0 0 24 24"><path d="M7 14c-3-.5-3.5-5 0-5.5C7.5 5 16.5 5 17 8.5c3.5.5 3 5 0 5.5z"/><path d="M7 14v5h10v-5"/></symbol>
+
+  <!-- Figur: Lehrkraft in Kochjacke mit Kochmütze (ca. 55, graue Haare, Brille) -->
+  <symbol id="p-koch" viewBox="0 0 100 130">
+    <path d="M12 130c0-30 17-46 38-46s38 16 38 46z" fill="#fff" stroke="#9aa6ba" stroke-width="2"/>
+    <g fill="#9aa6ba"><circle cx="40" cy="102" r="2.6"/><circle cx="40" cy="116" r="2.6"/><circle cx="60" cy="102" r="2.6"/><circle cx="60" cy="116" r="2.6"/></g>
+    <rect x="43" y="66" width="14" height="18" rx="4" fill="#e9b98f"/>
+    <path d="M37 84l13 11 13-11z" fill="#0b5cad"/>
+    <circle cx="50" cy="50" r="22" fill="#f1c7a1"/>
+    <path d="M28 52c-1-8 1-14 5-18h34c4 4 6 10 5 18-2-6-5-9-8-10H36c-3 1-6 4-8 10z" fill="#aab1bd"/>
+    <path d="M32 31c-12-2-12-20 2-20 2-9 30-9 32 0 14 0 14 18 2 20z" fill="#fff" stroke="#9aa6ba" stroke-width="2"/>
+    <rect x="32" y="28" width="36" height="9" rx="2" fill="#fff" stroke="#9aa6ba" stroke-width="2"/>
+    <g fill="none" stroke="#14213d" stroke-width="2.2" stroke-linecap="round"><circle cx="41" cy="52" r="6.5"/><circle cx="59" cy="52" r="6.5"/><path d="M47.5 52h5"/><path d="M42 62q8 6 16 0"/></g>
+  </symbol>
+  <!-- Figur: zweite Lehrkraft (Service-Weste, dunkle Haare, Dutt) -->
+  <symbol id="p-service" viewBox="0 0 100 130">
+    <path d="M12 130c0-30 17-48 38-48s38 18 38 48z" fill="#fff" stroke="#9aa6ba" stroke-width="2"/>
+    <path d="M14 130c0-26 12-42 26-46l10 46zM86 130c0-26-12-42-26-46l-10 46z" fill="#14213d"/>
+    <path d="M44 86l6 5 6-5-6-3z" fill="#a12318"/>
+    <rect x="43" y="64" width="14" height="18" rx="4" fill="#b07a52"/>
+    <circle cx="50" cy="44" r="24" fill="#c68b5e"/>
+    <circle cx="50" cy="16" r="9" fill="#4a3b36"/>
+    <path d="M26 44c0-18 10-26 24-26s24 8 24 26c-5-8-12-12-24-12s-19 4-24 12z" fill="#4a3b36"/>
+    <g fill="none" stroke="#14213d" stroke-width="2.2" stroke-linecap="round"><path d="M38 46h6M56 46h6"/><path d="M42 56q8 6 16 0"/></g>
+  </symbol>
+
+  <!-- BILD: bilder/01_start.jpg – Lehrkraft in Kochjacke am Laptop in der Lehrküche, KI antwortet -->
+  <symbol id="s-start" viewBox="0 0 320 200">
+    <rect width="320" height="200" rx="16" fill="#eef3fa"/>
+    <g fill="#c9d3e3"><rect x="150" y="0" width="6" height="22"/><rect x="200" y="0" width="6" height="14"/></g>
+    <use href="#p-koch" x="18" y="48" width="118" height="154"/>
+    <rect x="0" y="176" width="320" height="24" fill="#c9d3e3"/>
+    <rect x="150" y="108" width="120" height="70" rx="6" fill="#3d4a63"/><rect x="157" y="114" width="106" height="57" rx="3" fill="#fff"/>
+    <rect x="140" y="176" width="140" height="6" rx="3" fill="#3d4a63"/>
+    <rect x="165" y="121" width="60" height="7" rx="3" fill="#c4cede"/><rect x="185" y="134" width="70" height="7" rx="3" fill="#0b5cad"/><rect x="165" y="147" width="50" height="7" rx="3" fill="#c4cede"/><rect x="185" y="158" width="62" height="7" rx="3" fill="#0b5cad"/>
+    <rect x="152" y="18" width="156" height="34" rx="12" fill="#fff" stroke="#0b5cad" stroke-width="2"/>
+    <text x="230" y="40" text-anchor="middle" font-size="13.5" font-weight="700" fill="#083f78" font-family="Segoe UI,Arial,sans-serif">Erstelle für Köche …</text>
+    <rect x="172" y="60" width="136" height="34" rx="12" fill="#1a6b37"/>
+    <text x="240" y="82" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff" font-family="Segoe UI,Arial,sans-serif">✔ Hier ist Ihr Blatt</text>
+    <g transform="translate(282 140)"><ellipse cx="0" cy="22" rx="22" ry="6" fill="#9aa6ba"/><path d="M-20 20c0-16 8-24 20-24s20 8 20 24z" fill="#e0a85a"/><path d="M-10 6l6-6M0 8l6-6M10 10l5-5" stroke="#b9772f" stroke-width="3" stroke-linecap="round"/></g>
+  </symbol>
+
+  <!-- BILD: bilder/02_raten.jpg – KI-Roboter rät, Fragezeichen -->
+  <symbol id="s-raten" viewBox="0 0 320 200">
+    <rect width="320" height="200" rx="16" fill="#eef3fa"/>
+    <rect x="30" y="40" width="150" height="40" rx="12" fill="#fff" stroke="#c4cede" stroke-width="2"/>
+    <text x="105" y="66" text-anchor="middle" font-size="15" font-family="Consolas,monospace" fill="#14213d">Arbeitsblatt HACCP</text>
+    <rect x="190" y="70" width="90" height="80" rx="18" fill="#3d4a63"/><circle cx="217" cy="104" r="9" fill="#ffbf47"/><circle cx="253" cy="104" r="9" fill="#ffbf47"/><rect x="219" y="125" width="32" height="6" rx="3" fill="#c4cede"/>
+    <path d="M235 70V54" stroke="#3d4a63" stroke-width="4"/><circle cx="235" cy="50" r="6" fill="#a12318"/>
+    <g font-family="Segoe UI,Arial,sans-serif" font-weight="700" fill="#a12318"><text x="195" y="40" font-size="30">?</text><text x="286" y="80" font-size="26">?</text><text x="288" y="150" font-size="22">?</text></g>
+    <g font-family="Segoe UI,Arial,sans-serif" font-size="13" fill="#3d4a63"><text x="30" y="112">Welcher Beruf? Welches AJ?</text><text x="30" y="132">Umfang? Format?</text><text x="30" y="152">Wofür?</text></g>
+    <rect x="0" y="176" width="320" height="24" fill="#c9d3e3"/>
+  </symbol>
+
+  <!-- BILD: bilder/03_vergleich.jpg – zwei Rezepturblätter: chaotisch vs. sauber -->
+  <symbol id="s-vergleich" viewBox="0 0 320 200">
+    <rect width="320" height="200" rx="16" fill="#eef3fa"/>
+    <g transform="rotate(-6 85 100)"><rect x="35" y="35" width="100" height="130" rx="6" fill="#fff" stroke="#c4cede" stroke-width="2"/>
+      <path d="M48 60q20-8 40 4t30-4M48 85q30 10 60-6M50 110q14 12 50 0M48 135h30" stroke="#c4cede" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+    <circle cx="125" cy="40" r="16" fill="#a12318"/><path d="M118 33l14 14M132 33l-14 14" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <rect x="180" y="35" width="100" height="130" rx="6" fill="#fff" stroke="#1a6b37" stroke-width="3"/>
+    <text x="192" y="56" font-size="12" font-weight="700" fill="#083f78" font-family="Segoe UI,Arial,sans-serif">Rezeptur</text>
+    <g stroke="#c4cede" stroke-width="1.5" fill="none"><rect x="192" y="64" width="76" height="72"/><path d="M192 82h76M192 100h76M192 118h76M236 64v72"/></g>
+    <g fill="#ffbf47"><path d="M264 46l2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z"/></g>
+    <circle cx="282" cy="40" r="16" fill="#1a6b37"/><path d="M274 40l6 6 10-11" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- BILD: bilder/04_kontext.jpg – Azubi-Gruppe mit Etiketten: erlaubt vs. Name+Betrieb gestrichen -->
+  <symbol id="s-kontext" viewBox="0 0 320 200">
+    <rect width="320" height="200" rx="16" fill="#eef3fa"/>
+    <g fill="#aab1bd"><circle cx="70" cy="84" r="16"/><path d="M44 134c0-18 12-28 26-28s26 10 26 28z"/>
+      <circle cx="120" cy="76" r="16" fill="#8c96a8"/><path d="M94 134c0-20 12-32 26-32s26 12 26 32z" fill="#8c96a8"/>
+      <circle cx="170" cy="84" r="16"/><path d="M144 134c0-18 12-28 26-28s26 10 26 28z"/></g>
+    <g fill="#fff" stroke="#9aa6ba" stroke-width="1.5"><path d="M58 70c-7 0-7-11 1-11 1-6 21-6 22 0 8 0 8 11 1 11z"/><path d="M108 62c-7 0-7-11 1-11 1-6 21-6 22 0 8 0 8 11 1 11z"/><path d="M158 70c-7 0-7-11 1-11 1-6 21-6 22 0 8 0 8 11 1 11z"/></g>
+    <rect x="30" y="140" width="180" height="10" rx="5" fill="#c9d3e3"/>
+    <g font-family="Segoe UI,Arial,sans-serif" font-size="12.5" font-weight="700">
+      <rect x="212" y="26" width="98" height="28" rx="8" fill="#e6f3eb" stroke="#1a6b37" stroke-width="2"/><text x="261" y="45" text-anchor="middle" fill="#1a6b37">✔ Köche, 1. AJ</text>
+      <rect x="212" y="62" width="98" height="28" rx="8" fill="#e6f3eb" stroke="#1a6b37" stroke-width="2"/><text x="261" y="81" text-anchor="middle" fill="#1a6b37">✔ Lernfeld</text>
+      <rect x="212" y="98" width="98" height="28" rx="8" fill="#e6f3eb" stroke="#1a6b37" stroke-width="2"/><text x="261" y="117" text-anchor="middle" fill="#1a6b37">✔ Sprachstand</text>
+      <rect x="212" y="136" width="98" height="28" rx="8" fill="#fbebea" stroke="#a12318" stroke-width="2"/><text x="261" y="155" text-anchor="middle" fill="#a12318">Jonas, Hotel X</text>
+      <path d="M218 150h86" stroke="#a12318" stroke-width="3"/></g>
+  </symbol>
+
+  <!-- BILD: bilder/05_anonym.jpg – Notizzettel: Name + Betrieb durchgestrichen, „Ein Azubi, 1. AJ“ -->
+  <symbol id="s-anonym" viewBox="0 0 320 200">
+    <rect width="320" height="200" rx="16" fill="#eef3fa"/>
+    <rect x="62" y="25" width="196" height="150" rx="6" fill="#fff8d6" stroke="#e0c374" stroke-width="2"/>
+    <g font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="700">
+      <text x="80" y="62" fill="#a12318">Leon K., Gasthof Sonne</text><path d="M76 56h170" stroke="#a12318" stroke-width="4" stroke-linecap="round"/>
+      <text x="80" y="96" fill="#1a6b37">Ein Azubi Koch, 1. AJ</text></g>
+    <g fill="#c4cede"><rect x="80" y="116" width="150" height="7" rx="3"/><rect x="80" y="132" width="126" height="7" rx="3"/><rect x="80" y="148" width="96" height="7" rx="3"/></g>
+    <g transform="rotate(35 256 140)"><rect x="242" y="90" width="14" height="80" rx="3" fill="#a12318"/><path d="M242 170l7 14 7-14z" fill="#f1c7a1"/></g>
+    <circle cx="52" cy="160" r="22" fill="#ffbf47"/><rect x="43" y="158" width="18" height="14" rx="2" fill="#7a4f00"/><path d="M46 158v-5a6 6 0 0 1 12 0v5" stroke="#7a4f00" stroke-width="3" fill="none"/>
+  </symbol>
+
+  <!-- BILD: bilder/06_datenschutz.jpg – Laptop mit Schutzschild, Betriebs-Kalkulation „vertraulich“ -->
+  <symbol id="s-schild" viewBox="0 0 320 200">
+    <rect width="320" height="200" rx="16" fill="#eef3fa"/>
+    <rect x="50" y="45" width="160" height="100" rx="8" fill="#3d4a63"/><rect x="58" y="53" width="144" height="84" rx="4" fill="#fff"/>
+    <rect x="35" y="145" width="190" height="9" rx="4" fill="#3d4a63"/>
+    <path d="M130 65l28 10v20c0 18-12 28-28 32-16-4-28-14-28-32V75z" fill="#0b5cad"/>
+    <rect x="120" y="92" width="20" height="16" rx="3" fill="#fff"/><path d="M124 92v-5a6 6 0 0 1 12 0v5" stroke="#fff" stroke-width="3" fill="none"/>
+    <rect x="228" y="36" width="80" height="100" rx="5" fill="#fff" stroke="#c4cede" stroke-width="2"/>
+    <text x="268" y="54" text-anchor="middle" font-size="10.5" font-weight="700" fill="#3d4a63" font-family="Segoe UI,Arial,sans-serif">Kalkulation</text>
+    <g fill="#c4cede"><rect x="238" y="62" width="60" height="5" rx="2"/><rect x="238" y="73" width="50" height="5" rx="2"/><rect x="238" y="84" width="56" height="5" rx="2"/></g>
+    <g transform="rotate(-18 268 110)"><rect x="232" y="100" width="72" height="22" rx="4" fill="none" stroke="#a12318" stroke-width="3"/><text x="268" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="#a12318" font-family="Segoe UI,Arial,sans-serif">VERTRAULICH</text></g>
+    <rect x="0" y="176" width="320" height="24" fill="#c9d3e3"/>
+  </symbol>
+
+  <!-- BILD: bilder/07_schnell.jpg – drei Fenster: Fachtext, Ablaufplan, Allergen-Quiz + Blitz -->
+  <symbol id="s-tools" viewBox="0 0 320 200">
+    <rect width="320" height="200" rx="16" fill="#eef3fa"/>
+    <g stroke="#c4cede" stroke-width="2" fill="#fff"><rect x="20" y="40" width="88" height="110" rx="8"/><rect x="116" y="30" width="88" height="110" rx="8"/><rect x="212" y="50" width="88" height="110" rx="8"/></g>
+    <g fill="#0b5cad"><rect x="20" y="40" width="88" height="14" rx="6"/><rect x="116" y="30" width="88" height="14" rx="6"/><rect x="212" y="50" width="88" height="14" rx="6"/></g>
+    <g fill="#c4cede"><rect x="30" y="64" width="68" height="6" rx="3"/><rect x="30" y="78" width="56" height="6" rx="3"/><rect x="30" y="92" width="64" height="6" rx="3"/><rect x="30" y="106" width="40" height="6" rx="3"/></g>
+    <g stroke="#c4cede" stroke-width="2" fill="none"><rect x="126" y="54" width="68" height="72"/><path d="M126 72h68M126 90h68M126 108h68M150 54v72"/></g>
+    <g font-family="Segoe UI,Arial,sans-serif" font-size="9" font-weight="700" fill="#3d4a63"><text x="129" y="66">7:00</text><text x="129" y="84">7:30</text><text x="129" y="102">8:00</text></g>
+    <g font-family="Segoe UI,Arial,sans-serif" font-size="10" font-weight="700" fill="#3d4a63"><text x="222" y="76">Gluten?</text></g>
+    <g><rect x="222" y="86" width="12" height="12" rx="2" fill="#1a6b37"/><rect x="240" y="89" width="48" height="6" rx="3" fill="#c4cede"/>
+      <rect x="222" y="106" width="12" height="12" rx="2" fill="none" stroke="#3d4a63" stroke-width="2"/><rect x="240" y="109" width="40" height="6" rx="3" fill="#c4cede"/>
+      <rect x="222" y="126" width="12" height="12" rx="2" fill="none" stroke="#3d4a63" stroke-width="2"/><rect x="240" y="129" width="44" height="6" rx="3" fill="#c4cede"/></g>
+    <path d="M168 148l-22 30h16l-6 20 24-32h-16l6-18z" fill="#ffbf47" stroke="#7a4f00" stroke-width="2"/>
+    <text x="226" y="186" font-size="14" font-weight="700" fill="#083f78" font-family="Segoe UI,Arial,sans-serif">&lt; 1 Minute</text>
+  </symbol>
+
+  <!-- BILD: bilder/08_pruefen.jpg – Lehrkraft in Kochjacke prüft Allergenliste mit Lupe -->
+  <symbol id="s-lupe" viewBox="0 0 320 200">
+    <rect width="320" height="200" rx="16" fill="#eef3fa"/>
+    <use href="#p-koch" x="196" y="48" width="114" height="150"/>
+    <rect x="35" y="28" width="140" height="152" rx="6" fill="#fff" stroke="#c4cede" stroke-width="2"/>
+    <text x="48" y="50" font-size="12" font-weight="700" fill="#3d4a63" font-family="Segoe UI,Arial,sans-serif">Allergene / °C:</text>
+    <g fill="#c4cede"><rect x="48" y="62" width="100" height="6" rx="3"/><rect x="48" y="84" width="100" height="6" rx="3"/><rect x="48" y="106" width="100" height="6" rx="3"/></g>
+    <text x="154" y="70" font-size="16" font-weight="700" fill="#1a6b37" font-family="Segoe UI,Arial,sans-serif">✔</text>
+    <text x="154" y="92" font-size="16" font-weight="700" fill="#a12318" font-family="Segoe UI,Arial,sans-serif">?</text>
+    <text x="154" y="114" font-size="16" font-weight="700" fill="#a12318" font-family="Segoe UI,Arial,sans-serif">✖</text>
+    <circle cx="120" cy="122" r="30" fill="#e3eefa" fill-opacity=".6" stroke="#14213d" stroke-width="6"/>
+    <path d="M142 144l30 30" stroke="#14213d" stroke-width="10" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- BILD: bilder/09_grenzen.jpg – Glaskugel „Prüfung?“ durchgestrichen -->
+  <symbol id="s-kugel" viewBox="0 0 320 200">
+    <rect width="320" height="200" rx="16" fill="#eef3fa"/>
+    <circle cx="160" cy="90" r="55" fill="#cfdff2" stroke="#8aa6c8" stroke-width="3"/>
+    <circle cx="140" cy="70" r="14" fill="#fff" fill-opacity=".7"/>
+    <text x="160" y="100" text-anchor="middle" font-size="22" font-weight="700" fill="#3d4a63" font-family="Segoe UI,Arial,sans-serif">Prüfung?</text>
+    <path d="M120 140h80l12 24H108z" fill="#7a4f00"/>
+    <circle cx="160" cy="95" r="82" fill="none" stroke="#a12318" stroke-width="8"/><path d="M102 37l116 116" stroke="#a12318" stroke-width="8" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- BILD: bilder/10_nachbessern.jpg – Service-Lehrkraft im Dialog mit der KI -->
+  <symbol id="s-schleife" viewBox="0 0 320 200">
+    <rect width="320" height="200" rx="16" fill="#eef3fa"/>
+    <use href="#p-service" x="18" y="60" width="105" height="140"/>
+    <rect x="128" y="22" width="178" height="34" rx="12" fill="#fff" stroke="#0b5cad" stroke-width="2"/>
+    <text x="217" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#083f78" font-family="Segoe UI,Arial,sans-serif">Bitte kürzer, Niveau A2</text>
+    <rect x="150" y="70" width="156" height="34" rx="12" fill="#3d4a63"/>
+    <text x="228" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Segoe UI,Arial,sans-serif">Gern, hier gekürzt …</text>
+    <rect x="128" y="118" width="120" height="34" rx="12" fill="#fff" stroke="#0b5cad" stroke-width="2"/>
+    <text x="188" y="140" text-anchor="middle" font-size="13" font-weight="700" fill="#083f78" font-family="Segoe UI,Arial,sans-serif">Perfekt, danke!</text>
+    <path d="M285 125a25 25 0 1 1-8-30" stroke="#1a6b37" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M270 92l9 4-3 9" stroke="#1a6b37" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="0" y="176" width="320" height="24" fill="#c9d3e3"/>
+  </symbol>
+
+  <!-- BILD: bilder/11_feedback.jpg – Arbeitsablaufplan eines Azubis mit Kriterien-Checkliste -->
+  <symbol id="s-kriterien" viewBox="0 0 320 200">
+    <rect width="320" height="200" rx="16" fill="#eef3fa"/>
+    <rect x="30" y="25" width="130" height="155" rx="6" fill="#fff" stroke="#c4cede" stroke-width="2"/>
+    <text x="42" y="44" font-size="11" font-weight="700" fill="#3d4a63" font-family="Segoe UI,Arial,sans-serif">Arbeitsablaufplan</text>
+    <g stroke="#c4cede" stroke-width="1.5" fill="none"><rect x="42" y="52" width="106" height="116"/><path d="M42 75h106M42 98h106M42 121h106M42 144h106M72 52v116"/></g>
+    <rect x="175" y="40" width="130" height="120" rx="10" fill="#fff" stroke="#0b5cad" stroke-width="2"/>
+    <g font-family="Segoe UI,Arial,sans-serif" font-size="13" font-weight="700" fill="#14213d">
+      <text x="210" y="70">Fachlich</text><text x="210" y="102">Ablauf</text><text x="210" y="134">Hygiene</text></g>
+    <g fill="#1a6b37"><rect x="187" y="58" width="15" height="15" rx="3"/><rect x="187" y="90" width="15" height="15" rx="3"/><rect x="187" y="122" width="15" height="15" rx="3"/></g>
+    <g stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M190 65l3 3 6-6"/><path d="M190 97l3 3 6-6"/><path d="M190 129l3 3 6-6"/></g>
+  </symbol>
+
+  <!-- BILD: bilder/12_geschafft.jpg – Lehrkraft mit Kochmütze, Urkunde, Konfetti -->
+  <symbol id="s-ziel" viewBox="0 0 320 200">
+    <rect width="320" height="200" rx="16" fill="#eef3fa"/>
+    <use href="#p-koch" x="22" y="46" width="118" height="154"/>
+    <rect x="150" y="40" width="140" height="105" rx="6" fill="#fff" stroke="#0b5cad" stroke-width="3"/>
+    <text x="220" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#083f78" font-family="Segoe UI,Arial,sans-serif">Prompting-Kurs</text>
+    <text x="220" y="90" text-anchor="middle" font-size="14" font-weight="700" fill="#1a6b37" font-family="Segoe UI,Arial,sans-serif">bestanden ✔</text>
+    <rect x="175" y="108" width="90" height="4" rx="2" fill="#c4cede"/>
+    <circle cx="265" cy="140" r="16" fill="#ffbf47"/><path d="M257 154l-5 20 13-8 13 8-5-20" fill="#ffbf47"/>
+    <g fill="#a12318"><rect x="160" y="20" width="6" height="6" transform="rotate(20 163 23)"/><rect x="300" y="60" width="6" height="6"/></g>
+    <g fill="#1a6b37"><rect x="250" y="18" width="6" height="6" transform="rotate(40 253 21)"/><rect x="145" y="160" width="6" height="6"/></g>
+    <g fill="#0b5cad"><rect x="300" y="160" width="6" height="6" transform="rotate(30 303 163)"/><rect x="200" y="22" width="6" height="6"/></g>
+    <rect x="0" y="176" width="320" height="24" fill="#c9d3e3"/>
+  </symbol>
+
+  <!-- BILD: bilder/13_datenweg.jpg – Datenweg: Laptop → Internet → Rechenzentrum (z. B. USA) mit Verlauf & Training -->
+  <symbol id="s-cloud" viewBox="0 0 320 200">
+    <rect width="320" height="200" rx="16" fill="#eef3fa"/>
+    <rect x="18" y="92" width="92" height="58" rx="6" fill="#3d4a63"/><rect x="24" y="98" width="80" height="45" rx="3" fill="#fff"/>
+    <rect x="8" y="150" width="112" height="7" rx="3" fill="#3d4a63"/>
+    <rect x="32" y="108" width="56" height="7" rx="3" fill="#0b5cad"/><rect x="32" y="122" width="40" height="7" rx="3" fill="#c4cede"/>
+    <text x="64" y="178" text-anchor="middle" font-size="12" font-weight="700" fill="#14213d" font-family="Segoe UI,Arial,sans-serif">Ihr Prompt</text>
+    <path d="M100 90C130 30 190 30 214 70" stroke="#0b5cad" stroke-width="3.5" stroke-dasharray="7 6" fill="none"/>
+    <path d="M206 62l9 9 2-12" stroke="#0b5cad" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M132 102c-8 0-8-12 0-12 0-9 14-12 19-5 5-5 15-2 15 6 7 0 7 11 0 11z" fill="#fff" stroke="#9aa6ba" stroke-width="2"/>
+    <text x="149" y="124" text-anchor="middle" font-size="11" font-weight="700" fill="#3d4a63" font-family="Segoe UI,Arial,sans-serif">Internet</text>
+    <g><rect x="214" y="72" width="50" height="86" rx="5" fill="#3d4a63"/>
+      <g fill="#c4cede"><rect x="222" y="82" width="34" height="8" rx="2"/><rect x="222" y="98" width="34" height="8" rx="2"/><rect x="222" y="114" width="34" height="8" rx="2"/><rect x="222" y="130" width="34" height="8" rx="2"/></g>
+      <g fill="#7ee08a"><circle cx="252" cy="86" r="2"/><circle cx="252" cy="102" r="2"/><circle cx="252" cy="118" r="2"/></g></g>
+    <text x="226" y="176" text-anchor="middle" font-size="11.5" font-weight="700" fill="#14213d" font-family="Segoe UI,Arial,sans-serif">Rechenzentrum</text>
+    <text x="226" y="190" text-anchor="middle" font-size="11" fill="#3d4a63" font-family="Segoe UI,Arial,sans-serif">z. B. USA</text>
+    <g transform="translate(272 70)"><ellipse cx="18" cy="6" rx="18" ry="6" fill="#ffbf47"/><path d="M0 6v26c0 4 8 7 18 7s18-3 18-7V6" fill="#ffbf47"/><ellipse cx="18" cy="6" rx="18" ry="6" fill="#ffd77a"/></g>
+    <text x="290" y="124" text-anchor="middle" font-size="10.5" font-weight="700" fill="#7a4f00" font-family="Segoe UI,Arial,sans-serif">Verlauf</text>
+    <circle cx="292" cy="140" r="12" fill="none" stroke="#a12318" stroke-width="3" stroke-dasharray="5 3"/>
+    <text x="292" y="145" text-anchor="middle" font-size="13" font-weight="700" fill="#a12318" font-family="Segoe UI,Arial,sans-serif">?</text>
+    <text x="292" y="166" text-anchor="middle" font-size="10.5" font-weight="700" fill="#a12318" font-family="Segoe UI,Arial,sans-serif">Training</text>
+  </symbol>
+  <!-- BILD: bilder/14_word.jpg – fertiges Word-Arbeitsblatt mit Download-Knopf -->
+  <symbol id="s-word" viewBox="0 0 320 200">
+    <rect width="320" height="200" rx="16" fill="#eef3fa"/>
+    <rect x="34" y="16" width="140" height="172" rx="4" fill="#fff" stroke="#9aa6ba" stroke-width="2"/>
+    <rect x="34" y="16" width="140" height="26" rx="4" fill="#0b5cad"/>
+    <text x="104" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="Segoe UI,Arial,sans-serif">Arbeitsblatt Tischformen</text>
+    <g fill="#c4cede"><rect x="46" y="52" width="116" height="5" rx="2"/><rect x="46" y="62" width="100" height="5" rx="2"/><rect x="46" y="72" width="110" height="5" rx="2"/></g>
+    <g font-family="Segoe UI,Arial,sans-serif" font-size="9" font-weight="700" fill="#14213d"><text x="46" y="94">1.</text><text x="46" y="122">2.</text><text x="46" y="150">3.</text></g>
+    <g stroke="#c4cede" stroke-width="1.5"><path d="M58 98h104M58 108h104M58 126h104M58 136h104M58 154h104M58 164h104"/></g>
+    <rect x="128" y="84" width="34" height="22" rx="3" fill="none" stroke="#9aa6ba" stroke-width="1.5"/><circle cx="145" cy="95" r="6" fill="none" stroke="#9aa6ba" stroke-width="1.5"/>
+    <g transform="translate(200 40)"><path d="M0 0h44l16 16v62H0z" fill="#fff" stroke="#0b5cad" stroke-width="3"/><path d="M44 0v16h16" fill="none" stroke="#0b5cad" stroke-width="3"/>
+      <text x="30" y="52" text-anchor="middle" font-size="14" font-weight="700" fill="#0b5cad" font-family="Segoe UI,Arial,sans-serif">.docx</text></g>
+    <rect x="190" y="132" width="116" height="36" rx="9" fill="#1a6b37"/>
+    <path d="M208 140v12M202 147l6 6 6-6M201 158h14" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="264" y="155" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff" font-family="Segoe UI,Arial,sans-serif">Herunterladen</text>
+  </symbol>
+
+  <!-- BILD: bilder/15_gratis.jpg – Gratis-Version: Limit erreicht, gesperrte Funktionen -->
+  <symbol id="s-free" viewBox="0 0 320 200">
+    <rect width="320" height="200" rx="16" fill="#eef3fa"/>
+    <rect x="24" y="22" width="272" height="58" rx="10" fill="#fff" stroke="#c4cede" stroke-width="2"/>
+    <text x="40" y="44" font-size="12.5" font-weight="700" fill="#14213d" font-family="Segoe UI,Arial,sans-serif">Gratis-Version · Nutzung heute</text>
+    <rect x="40" y="54" width="170" height="13" rx="6" fill="#e1e6ef"/><rect x="40" y="54" width="170" height="13" rx="6" fill="#a12318"/>
+    <text x="218" y="65" font-size="11.5" font-weight="700" fill="#a12318" font-family="Segoe UI,Arial,sans-serif">Limit erreicht</text>
+    <circle cx="72" cy="134" r="32" fill="#fff" stroke="#3d4a63" stroke-width="4"/><path d="M72 134v-20M72 134l14 8" stroke="#3d4a63" stroke-width="4" stroke-linecap="round"/>
+    <text x="72" y="186" text-anchor="middle" font-size="12" font-weight="700" fill="#3d4a63" font-family="Segoe UI,Arial,sans-serif">Pause …</text>
+    <g font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="700">
+      <rect x="124" y="98" width="172" height="30" rx="8" fill="#fff" stroke="#c4cede" stroke-width="2"/><text x="136" y="118" fill="#3d4a63">Große Uploads</text>
+      <rect x="124" y="138" width="172" height="30" rx="8" fill="#fff" stroke="#c4cede" stroke-width="2"/><text x="136" y="158" fill="#3d4a63">Stärkstes Modell</text></g>
+    <g fill="#ffbf47" stroke="#7a4f00" stroke-width="2"><rect x="266" y="106" width="16" height="13" rx="2"/><rect x="266" y="146" width="16" height="13" rx="2"/></g>
+    <g fill="none" stroke="#7a4f00" stroke-width="2.4"><path d="M269 106v-4a5 5 0 0 1 10 0v4"/><path d="M269 146v-4a5 5 0 0 1 10 0v4"/></g>
+  </symbol>
+  <!-- BILD: bilder/16_theke.jpg – Bäckertheke, Kundin fragt nach Nüssen; vier Prompt-Karten A–D zur Auswahl -->
+  <symbol id="s-theke" viewBox="0 0 320 200">
+    <rect width="320" height="200" rx="16" fill="#eef3fa"/>
+    <rect x="0" y="128" width="320" height="72" fill="#c9a27a"/><rect x="0" y="122" width="320" height="10" fill="#a97d52"/>
+    <g fill="#e0a85a" stroke="#b9772f" stroke-width="2"><ellipse cx="36" cy="112" rx="24" ry="11"/><ellipse cx="92" cy="110" rx="20" ry="13"/></g>
+    <g stroke="#b9772f" stroke-width="2.5" stroke-linecap="round"><path d="M22 108l6-5M34 110l6-5M46 112l6-5"/></g>
+    <path d="M128 116c-10-14 6-24 14-12 8-12 24-2 14 12-4 6-10 2-14-4-4 6-10 10-14 4z" fill="none" stroke="#b9772f" stroke-width="5" stroke-linecap="round"/>
+    <rect x="14" y="16" width="160" height="42" rx="12" fill="#fff" stroke="#3d4a63" stroke-width="2"/>
+    <path d="M40 58l-6 14 18-14" fill="#fff" stroke="#3d4a63" stroke-width="2" stroke-linejoin="round"/><rect x="36" y="55" width="18" height="5" fill="#fff"/>
+    <text x="94" y="43" text-anchor="middle" font-size="14" font-weight="700" fill="#14213d" font-family="Segoe UI,Arial,sans-serif">Sind da Nüsse drin?</text>
+    <g font-family="Segoe UI,Arial,sans-serif" font-size="16" font-weight="700" fill="#083f78">
+      <rect x="196" y="14" width="52" height="44" rx="8" fill="#fff" stroke="#0b5cad" stroke-width="2"/><text x="222" y="42" text-anchor="middle">A</text>
+      <rect x="256" y="14" width="52" height="44" rx="8" fill="#fff" stroke="#0b5cad" stroke-width="2"/><text x="282" y="42" text-anchor="middle">B</text>
+      <rect x="196" y="66" width="52" height="44" rx="8" fill="#fff" stroke="#0b5cad" stroke-width="2"/><text x="222" y="94" text-anchor="middle">C</text>
+      <rect x="256" y="66" width="52" height="44" rx="8" fill="#fff" stroke="#0b5cad" stroke-width="2"/><text x="282" y="94" text-anchor="middle">D</text></g>
+    <text x="252" y="160" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff" font-family="Segoe UI,Arial,sans-serif">Welcher Prompt?</text>
+  </symbol>
+
+  <!-- BILD: bilder/17_toolwahl.jpg – drei KI-Werkzeuge mit Stärken, zwei Lehrkräfte tauschen sich aus -->
+  <symbol id="s-wahl" viewBox="0 0 320 200">
+    <rect width="320" height="200" rx="16" fill="#eef3fa"/>
+    <g font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="700" fill="#14213d">
+      <rect x="14" y="20" width="132" height="42" rx="9" fill="#fff" stroke="#c4cede" stroke-width="2"/><text x="56" y="45">KI 1: Dateien</text>
+      <rect x="14" y="72" width="132" height="42" rx="9" fill="#fff" stroke="#c4cede" stroke-width="2"/><text x="56" y="97">KI 2: Bilder</text>
+      <rect x="14" y="124" width="132" height="42" rx="9" fill="#fff" stroke="#c4cede" stroke-width="2"/><text x="56" y="149">KI 3: Websuche</text></g>
+    <g fill="none" stroke="#0b5cad" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M26 29h14l6 6v18H26z"/><path d="M40 29v6h6"/>
+      <rect x="26" y="81" width="20" height="22" rx="2"/><path d="M28 100l6-8 5 5 3-3 4 6"/>
+      <circle cx="35" cy="143" r="7"/><path d="M40 148l6 6"/></g>
+    <use href="#p-koch" x="160" y="74" width="82" height="108"/>
+    <use href="#p-service" x="236" y="80" width="80" height="104"/>
+    <rect x="0" y="182" width="320" height="18" fill="#c9d3e3"/>
+    <rect x="160" y="14" width="152" height="40" rx="12" fill="#fff" stroke="#1a6b37" stroke-width="2"/>
+    <path d="M206 54l-4 14 16-14" fill="#fff" stroke="#1a6b37" stroke-width="2" stroke-linejoin="round"/><rect x="203" y="51" width="16" height="5" fill="#fff"/>
+    <text x="236" y="39" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1a6b37" font-family="Segoe UI,Arial,sans-serif">Womit klappt es bei dir?</text>
+  </symbol>
+  <!-- BILD: bilder/18_dauer.jpg – Stoppuhr und drei Balken: Text schnell, Datei mittel, Recherche lang -->
+  <symbol id="s-zeit" viewBox="0 0 320 200">
+    <rect width="320" height="200" rx="16" fill="#eef3fa"/>
+    <circle cx="62" cy="108" r="40" fill="#fff" stroke="#3d4a63" stroke-width="5"/>
+    <rect x="54" y="56" width="16" height="10" rx="2" fill="#3d4a63"/><path d="M88 74l8-8" stroke="#3d4a63" stroke-width="5" stroke-linecap="round"/>
+    <path d="M62 108V80M62 108l18 10" stroke="#a12318" stroke-width="4" stroke-linecap="round"/><circle cx="62" cy="108" r="4" fill="#a12318"/>
+    <g font-family="Segoe UI,Arial,sans-serif" font-size="11.5" font-weight="700" fill="#14213d">
+      <text x="122" y="44">Text</text><text x="122" y="94">Word-Datei</text><text x="122" y="144">Recherche</text></g>
+    <rect x="122" y="52" width="180" height="14" rx="7" fill="#e1e6ef"/><rect x="122" y="52" width="30" height="14" rx="7" fill="#1a6b37"/>
+    <rect x="122" y="102" width="180" height="14" rx="7" fill="#e1e6ef"/><rect x="122" y="102" width="95" height="14" rx="7" fill="#b7791f"/>
+    <rect x="122" y="152" width="180" height="14" rx="7" fill="#e1e6ef"/><rect x="122" y="152" width="180" height="14" rx="7" fill="#a12318"/>
+    <g font-family="Segoe UI,Arial,sans-serif" font-size="10.5" fill="#3d4a63"><text x="160" y="63">Sekunden</text><text x="224" y="113">ca. 1–2 Min.</text><text x="230" y="182">mehrere Min.</text></g>
+  </symbol>
+</svg>
+
+<header class="kopf">
+  <div class="kopf-innen">
+    <div class="kopf-titel"><svg class="ico"><use href="#i-haube"/></svg> How to prompt: KI in Gastro &amp; Lebensmittelhandwerk</div>
+    <div class="fortschritt js-only" aria-live="polite">
+      <div class="fortschritt-text" id="schritt-text">Start</div>
+      <div class="balken" role="progressbar" aria-label="Lernfortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="balken"></span></div>
+    </div>
+  </div>
+</header>
+
+<main id="inhalt">
+
+  <!-- ================= START ================= -->
+  <section class="folie" aria-labelledby="t0">
+    <div class="zwei">
+      <div>
+        <h1 id="t0" tabindex="-1">Gut gefragt ist halb gekocht</h1>
+        <p class="lead">Richtig prompten mit fobizz, ChatGPT, Claude, Gemini &amp; Co., für Lehrkräfte in <strong>Gastronomie und Lebensmittelhandwerk</strong>.</p>
+        <ul class="start-info">
+          <li><svg class="ico"><use href="#i-quiz"/></svg> 7 Fragen</li>
+          <li><svg class="ico"><use href="#i-list"/></svg> ca. 5 Minuten</li>
+          <li><svg class="ico"><use href="#i-pdf"/></svg> 1-seitiges Handout</li>
+        </ul>
+        <p>Ankreuzen, prüfen, Erklärung lesen.</p>
+        <p class="hinweistext">Bestanden ab 5 von 7. Falsche Fragen können Sie wiederholen.</p>
+      </div>
+      <figure class="szene" role="img" aria-label="Lehrkraft in Kochjacke und Kochmütze am Laptop. Die KI antwortet in Sprechblasen mit einem fertigen Arbeitsblatt.">
+        <svg viewBox="0 0 320 200"><use href="#s-start"/></svg>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ================= FRAGE 1: BESTER PROMPT ================= -->
+  <section class="folie frage-folie" data-teil="Prompten" aria-labelledby="t1">
+    <div class="kopfzeile">
+      <div>
+        <span class="thema"><svg class="ico"><use href="#i-bulb"/></svg> Richtig prompten: der beste Prompt</span>
+        <div class="situation">Ihre Fachverkäufer:innen (Bäckerei, 1. Ausbildungsjahr, teils Deutsch als Zweitsprache) sollen lernen, <strong>Kundenfragen nach Allergenen</strong> sicher zu beantworten. Sie brauchen dafür ein Arbeitsblatt.</div>
+      </div>
+      <figure class="szene" role="img" aria-label="Bäckertheke mit Broten und Brezel. Eine Kundin fragt: Sind da Nüsse drin? Daneben vier Karten A, B, C, D: Welcher Prompt?"><svg viewBox="0 0 320 200"><use href="#s-theke"/></svg></figure>
+    </div>
+    <fieldset class="frage" data-richtig="c">
+      <legend id="t1" tabindex="-1">Welcher Prompt liefert voraussichtlich das beste Ergebnis?</legend>
+      <label class="option"><input type="radio" name="f1" value="a"><span class="bu">A</span><span>„Erstelle für Fachverkäufer:innen im 1. Ausbildungsjahr ein kurzes, aber sehr ausführliches Arbeitsblatt zu Allergenen im Verkauf, mit möglichst vielen Aufgaben auf einer halben Seite, gleichzeitig passend für schwache und starke Azubis, mit allen Allergenen in allen Details, Lösungen und Zusatzaufgaben.“</span></label>
+      <label class="option"><input type="radio" name="f1" value="b"><span class="bu">B</span><span>„Erstelle ein einseitiges Arbeitsblatt zu Kundenfragen nach Allergenen im Bäckereiverkauf mit 3 Beispieldialogen, 4 Aufgaben mit steigender Schwierigkeit, Lösungen auf Seite 2 und einem Merkkasten mit den wichtigsten Regeln.“</span></label>
+      <label class="option"><input type="radio" name="f1" value="c"><span class="bu">C</span><span>„Erstelle für Fachverkäufer:innen (Bäckerei), 1. Ausbildungsjahr, teils DaZ, ein einseitiges Arbeitsblatt zu Kundenfragen nach Allergenen: 3 kurze Dialoge, 4 Aufgaben, Lösungen extra. Ziel: sichere Auskunft an der Theke.“</span></label>
+      <label class="option"><input type="radio" name="f1" value="d"><span class="bu">D</span><span>„Du bist eine Bäckermeisterin mit 30 Jahren Erfahrung. Erkläre meinen Azubis ausführlich, verständlich, praxisnah und motivierend alles Wichtige zu Allergenen.“</span></label>
+      <div class="erklaerung">
+        <div class="urteil"></div>
+        <p>Länge allein macht keinen guten Prompt. <strong>A</strong> widerspricht sich selbst: kurz, aber ausführlich, viele Aufgaben auf einer halben Seite. <strong>B</strong> ist schön detailliert, aber es fehlt das <em>Wer</em>, also rät die KI Niveau und Sprache. <strong>D</strong> gibt eine Rolle und viele Adjektive, aber keine Aufgabe und kein Format. <strong>C</strong> enthält alle 4 W, knapp und widerspruchsfrei.</p>
+        <div class="merke"><strong>Wer?</strong> Beruf, Ausbildungsjahr, Sprachstand · <strong>Was?</strong> Aufgabe · <strong>Wie?</strong> Anzahl, Aufbau, Format · <strong>Wofür?</strong> Ziel</div>
+      </div>
+    </fieldset>
+  </section>
+
+  <!-- ================= FRAGE 2: PROFI-TRICKS ================= -->
+  <section class="folie frage-folie" data-teil="Prompten" aria-labelledby="t2">
+    <div class="kopfzeile">
+      <div>
+        <span class="thema"><svg class="ico"><use href="#i-zap"/></svg> Richtig prompten: Profi-Tricks</span>
+        <div class="situation">Sie lassen ein Arbeitsblatt zu <strong>Allergenen in Backwaren</strong> erstellen und wollen ein möglichst gutes, verlässliches Ergebnis.</div>
+      </div>
+      <figure class="szene" role="img" aria-label="Zwei Rezepturblätter: links unordentlich und durchgestrichen, rechts als saubere Tabelle mit grünem Haken."><svg viewBox="0 0 320 200"><use href="#s-vergleich"/></svg></figure>
+    </div>
+    <fieldset class="frage" data-richtig="a,b,e" data-multi>
+      <legend id="t2" tabindex="-1">Welche Vorgehensweisen verbessern das Ergebnis tatsächlich?</legend>
+      <span class="mehrfach">Mehrere Antworten richtig</span>
+      <label class="option"><input type="checkbox" name="f2" value="a"><span class="bu">A</span><span>Eine Beispielaufgabe mitgeben.</span></label>
+      <label class="option"><input type="checkbox" name="f2" value="b"><span class="bu">B</span><span>„Stelle mir zuerst 3 Rückfragen.“</span></label>
+      <label class="option"><input type="checkbox" name="f2" value="c"><span class="bu">C</span><span>Am Ende schreiben „Prüfe deine Allergenangaben noch einmal selbst“, damit die Angaben verlässlich sind.</span></label>
+      <label class="option"><input type="checkbox" name="f2" value="d"><span class="bu">D</span><span>„Nenne zu jeder Angabe eine Quelle“, damit sind die Angaben belegt und müssen nicht mehr geprüft werden.</span></label>
+      <label class="option"><input type="checkbox" name="f2" value="e"><span class="bu">E</span><span>Das Format vorgeben: „Tabelle: Gebäck | Allergene | Begründung“.</span></label>
+      <label class="option"><input type="checkbox" name="f2" value="f"><span class="bu">F</span><span>Alles in einer einzigen Nachricht verlangen: Infotext, Aufgaben, Lösungen, Quiz und Elternbrief. Das spart Zeit.</span></label>
+      <div class="erklaerung">
+        <div class="urteil"></div>
+        <p>Die kurzen Antworten waren die richtigen: <strong>Beispiel, Rückfragen und Format</strong>. <strong>C und D sind Fallen:</strong> Eine KI kann sich auch bei der Selbstprüfung irren und sogar Quellen erfinden. Allergene prüfen <strong>Sie</strong>, mit Fachbuch und offiziellen Vorgaben. <strong>F</strong> überlädt die KI. Besser in Etappen arbeiten.</p>
+        <div class="merke">Passt etwas nicht? Im selben Chat nachbessern: „Kürzer, Sprachniveau A2, Lösungen extra.“</div>
+      </div>
+    </fieldset>
+  </section>
+
+  <!-- ================= FRAGE 3: FERTIGES WORD-ARBEITSBLATT ================= -->
+  <section class="folie frage-folie" data-teil="Was geht?" aria-labelledby="t3">
+    <div class="kopfzeile">
+      <div>
+        <span class="thema"><svg class="ico"><use href="#i-pdf"/></svg> Was geht? Das fertige Word-Arbeitsblatt</span>
+        <div class="situation">Eine Kollegin sagt: „Quizze und Apps brauche ich nicht. Ich will ein <strong>fertiges Word-Arbeitsblatt</strong>, das ich herunterladen und ausdrucken kann.“</div>
+      </div>
+      <figure class="szene" role="img" aria-label="Ein fertiges Arbeitsblatt zu Tischformen neben einem Dokumentsymbol .docx und einem grünen Knopf: Herunterladen."><svg viewBox="0 0 320 200"><use href="#s-word"/></svg></figure>
+    </div>
+    <fieldset class="frage" data-richtig="a,b,d,e" data-multi>
+      <legend id="t3" tabindex="-1">Welche Aussagen stimmen?</legend>
+      <span class="mehrfach">Mehrere Antworten richtig</span>
+      <label class="option"><input type="checkbox" name="f3" value="a"><span class="bu">A</span><span>Viele KI-Programme erstellen eine Word-Datei (.docx), wenn man sie ausdrücklich verlangt.</span></label>
+      <label class="option"><input type="checkbox" name="f3" value="b"><span class="bu">B</span><span>Passt die Datei nicht, kann man im selben Chat nachbessern lassen: „Seitenumbruch vor Aufgabe 4.“</span></label>
+      <label class="option"><input type="checkbox" name="f3" value="c"><span class="bu">C</span><span>Schullogo, Kopf- und Fußzeile und das gewohnte Layout der Schule übernimmt die KI automatisch, wenn man „im Stil unserer Schule“ schreibt.</span></label>
+      <label class="option"><input type="checkbox" name="f3" value="d"><span class="bu">D</span><span>Gibt man einmal ein Muster mit Schullogo, Kopf- und Fußzeile vor, kann die KI jedes neue Arbeitsblatt darin einfügen. So sehen alle Blätter einheitlich aus.</span></label>
+      <label class="option"><input type="checkbox" name="f3" value="e"><span class="bu">E</span><span>Die heruntergeladene Datei ist eine normale Word-Datei. Einzelne Aufgaben kann man selbst streichen oder umschreiben.</span></label>
+      <label class="option"><input type="checkbox" name="f3" value="f"><span class="bu">F</span><span>Eine KI-Word-Datei ist schreibgeschützt. Änderungen gehen nur, indem man die KI eine neue Version erstellen lässt.</span></label>
+      <div class="erklaerung">
+        <div class="urteil"></div>
+        <p>So läuft es ab: <strong>① Muster mit Schullogo, Kopf- und Fußzeile einmal hochladen → ② Arbeitsblatt als Word-Datei im Muster verlangen → ③ im Chat anpassen lassen</strong> („Aufgabe 3 leichter“, „Seitenumbruch vor Aufgabe 4“) <strong>→ ④ herunterladen und in Word selbst fertig machen</strong>, z. B. Aufgaben streichen. C ist die Falle: „Im Stil unserer Schule“ allein reicht nicht, denn die KI kennt Ihre Schule nicht. Mit dem Muster werden alle Blätter <strong>einheitlich</strong>, und jedes weitere ist schnell erledigt. Word-Dateien gibt es bei manchen Anbietern auch kostenlos. <strong>Vor dem Drucken immer prüfen.</strong></p>
+        <div class="sogehts"><svg class="ico"><use href="#i-check"/></svg> Einmal das Muster, danach geht jedes Blatt schnell:</div>
+        <span class="prompt">Hier ist unser Muster mit Schullogo, Kopf- und Fußzeile. Füge alle folgenden Arbeitsblätter in genau dieses Muster ein und gib sie als Word-Datei aus. [Muster.docx hochladen]</span>
+        <span class="prompt">Nächstes Blatt im Muster: Service-Azubis, 1. Ausbildungsjahr, Thema Tischformen und Eindecken. DIN A4, Arial 12, Überschrift, kurzer Infotext, 6 Aufgaben mit Schreiblinien, 1 Zeichenfeld, Lösungen auf Seite 2.</span>
+      </div>
+    </fieldset>
+  </section>
+
+  <!-- ================= FRAGE 4: WELCHE KI? GRATIS? ================= -->
+  <section class="folie frage-folie" data-teil="Was geht?" aria-labelledby="t4">
+    <div class="kopfzeile">
+      <div>
+        <span class="thema"><svg class="ico"><use href="#i-quiz"/></svg> Was geht? Welche KI nehme ich?</span>
+        <div class="situation">fobizz, ChatGPT, Claude, Gemini … Sie fragen sich, <strong>welches Programm</strong> Sie nehmen sollen, und ob sich eine <strong>Bezahlversion</strong> lohnt.</div>
+      </div>
+      <figure class="szene" role="img" aria-label="Drei KI-Werkzeuge mit unterschiedlichen Stärken: Dateien, Bilder, Websuche. Zwei Lehrkräfte tauschen sich aus: Womit klappt es bei dir?"><svg viewBox="0 0 320 200"><use href="#s-wahl"/></svg></figure>
+    </div>
+    <fieldset class="frage" data-richtig="a,b,c,d" data-multi>
+      <legend id="t4" tabindex="-1">Was trifft zu?</legend>
+      <span class="mehrfach">Mehrere Antworten richtig</span>
+      <label class="option"><input type="checkbox" name="f4" value="a"><span class="bu">A</span><span>Welche KI, ist zweitrangig. Hauptsache, sie spart Ihnen Arbeit.</span></label>
+      <label class="option"><input type="checkbox" name="f4" value="b"><span class="bu">B</span><span>Die Programme können Unterschiedliches gut. Fragen Sie Kolleg:innen, womit sie gute Erfahrungen haben.</span></label>
+      <label class="option"><input type="checkbox" name="f4" value="c"><span class="bu">C</span><span>Das schulische fobizz ist datenschutzkonform (Server in Deutschland) und reicht für das meiste in der Unterrichtsvorbereitung gut aus.</span></label>
+      <label class="option"><input type="checkbox" name="f4" value="d"><span class="bu">D</span><span>Bezahlversionen bieten vor allem mehr: höhere Limits, stärkere Modelle, größere Uploads und Extras wie Projekte, in denen z. B. das Schul-Muster dauerhaft liegt.</span></label>
+      <label class="option"><input type="checkbox" name="f4" value="e"><span class="bu">E</span><span>Bezahlversionen machen keine inhaltlichen Fehler mehr, deshalb entfällt dort das Prüfen.</span></label>
+      <label class="option"><input type="checkbox" name="f4" value="f"><span class="bu">F</span><span>Mit einem selbst bezahlten Privat-Abo (z. B. Plus oder Pro) darf ich auch Azubi-Daten eingeben, weil ich dann Kunde bin.</span></label>
+      <label class="option"><input type="checkbox" name="f4" value="g"><span class="bu">G</span><span>Das Programm mit den besten Testergebnissen im Internet liefert bei jeder Aufgabe zuverlässig das beste Ergebnis.</span></label>
+      <div class="erklaerung">
+        <div class="urteil"></div>
+        <p><strong>Fangen Sie einfach an:</strong> Das Programm, das Ihnen Zeit spart und das Sie dienstlich nutzen dürfen, ist das richtige. Für das meiste reicht das <strong>schulische fobizz</strong>. Für Spezielles fragen Sie im Lehrerzimmer: <strong>Wer nutzt was, wofür?</strong></p>
+        <div class="vorschau"><b>Gratis:</b> gut für den Einstieg, aber Limits bei Nutzung und Uploads, dann heißt es warten · <b>Bezahlt:</b> mehr Nutzung, stärkere Modelle, größere Uploads, Projekte und Recherche-Modus · <b>fobizz (Schule):</b> datenschutzkonform, für Lehrkräfte gemacht, für das meiste ausreichend</div>
+        <p><strong>E und F sind Fallen:</strong> Auch Bezahl-KI erfindet manchmal Fakten. Ein bezahltes Privat-Abo ist kein Vertrag mit der Schule, es gibt also keinen AVV, und Azubi-Daten bleiben tabu.</p>
+      </div>
+    </fieldset>
+  </section>
+
+  <!-- ================= FRAGE 5: WIE LANGE DAUERT'S? ================= -->
+  <section class="folie frage-folie" data-teil="Was geht?" aria-labelledby="t4b">
+    <div class="kopfzeile">
+      <div>
+        <span class="thema"><svg class="ico"><use href="#i-zap"/></svg> Was geht? Wie lange dauert's?</span>
+        <div class="situation">Sie planen Ihre Vorbereitung und möchten einschätzen, <strong>wie aufwendig</strong> verschiedene KI-Anfragen sind.</div>
+      </div>
+      <figure class="szene" role="img" aria-label="Eine Stoppuhr neben drei Balken: Text dauert Sekunden, eine Word-Datei etwa 1 bis 2 Minuten, eine Recherche mehrere Minuten."><svg viewBox="0 0 320 200"><use href="#s-zeit"/></svg></figure>
+    </div>
+    <fieldset class="frage" data-richtig="a,b,e" data-multi>
+      <legend id="t4b" tabindex="-1">Welche Aussagen zur Dauer stimmen?</legend>
+      <span class="mehrfach">Mehrere Antworten richtig</span>
+      <label class="option"><input type="checkbox" name="f7" value="a"><span class="bu">A</span><span>5 Quizfragen als reiner Text kommen meist in Sekunden.</span></label>
+      <label class="option"><input type="checkbox" name="f7" value="b"><span class="bu">B</span><span>Eine Word-Datei dauert oft spürbar länger als Text, weil die KI die Datei im Hintergrund erst baut.</span></label>
+      <label class="option"><input type="checkbox" name="f7" value="c"><span class="bu">C</span><span>Eine „ausführliche Recherche“ im Internet ist in wenigen Sekunden fertig, weil die KI das Internet schon kennt.</span></label>
+      <label class="option"><input type="checkbox" name="f7" value="d"><span class="bu">D</span><span>Das ganze 300-seitige Fachbuch hochzuladen beschleunigt die Antwort, weil die KI dann alles parat hat.</span></label>
+      <label class="option"><input type="checkbox" name="f7" value="e"><span class="bu">E</span><span>Die meiste Zeit kosten oft viele Nachbesserungsrunden. Ein klarer Prompt am Anfang spart am meisten.</span></label>
+      <label class="option"><input type="checkbox" name="f7" value="f"><span class="bu">F</span><span>Ein Bild für das Arbeitsblatt erscheint immer sofort, schneller als Text.</span></label>
+      <div class="erklaerung">
+        <div class="urteil"></div>
+        <p>Faustwerte, je nach Programm und Auslastung:</p>
+        <div class="vorschau"><b>Sekunden:</b> Text, Fragen, Umformulieren · <b>ca. 1–2 Minuten:</b> Word-Datei, Bild, langer Text · <b>mehrere Minuten:</b> Recherche-Modus, große Uploads</div>
+        <p>Recherche-Modi durchsuchen erst viele Webseiten, und große Uploads müssen erst gelesen werden. Bilder brauchen meist länger als Text.</p>
+        <div class="sogehts"><svg class="ico"><use href="#i-check"/></svg> So geht's schneller:</div>
+        <ul class="liste">
+          <li><svg class="ico"><use href="#i-check"/></svg> gleich mit den 4 W starten, das spart Runden</li>
+          <li><svg class="ico"><use href="#i-check"/></svg> erst den Text prüfen, die Word-Datei erst zum Schluss</li>
+          <li><svg class="ico"><use href="#i-check"/></svg> nur die nötigen Seiten hochladen, nicht das ganze Buch</li>
+          <li><svg class="ico"><use href="#i-check"/></svg> Muster mit Logo, Kopf- und Fußzeile einmal hinterlegen, danach nur noch „im Muster“ verlangen</li>
+        </ul>
+      </div>
+    </fieldset>
+  </section>
+
+  <!-- ================= FRAGE 5: DATENVERARBEITUNG ================= -->
+  <section class="folie frage-folie" data-teil="Datenschutz" aria-labelledby="t5">
+    <div class="kopfzeile">
+      <div>
+        <span class="thema ds"><svg class="ico"><use href="#i-lock"/></svg> Datenschutz: Wo landen Ihre Daten?</span>
+        <div class="situation">Sie tippen in die <strong>KI-App</strong> auf Ihrem privaten Konto einen Prompt und drücken Enter.</div>
+      </div>
+      <figure class="szene" role="img" aria-label="Datenweg: Vom Laptop geht der Prompt übers Internet in ein Rechenzentrum, zum Beispiel in den USA. Dort liegen der Chatverlauf und eventuell Trainingsdaten."><svg viewBox="0 0 320 200"><use href="#s-cloud"/></svg></figure>
+    </div>
+    <fieldset class="frage" data-richtig="a,d" data-multi>
+      <legend id="t5" tabindex="-1">Welche Aussagen stimmen?</legend>
+      <span class="mehrfach">Mehrere Antworten richtig</span>
+      <label class="option"><input type="checkbox" name="f5" value="a"><span class="bu">A</span><span>Die Eingabe geht an Rechenzentren des Anbieters, oft in den USA, und wird dort verarbeitet und im Verlauf gespeichert.</span></label>
+      <label class="option"><input type="checkbox" name="f5" value="b"><span class="bu">B</span><span>Wählt der Anbieter Rechenzentren in der EU, darf ich Azubi-Daten eingeben.</span></label>
+      <label class="option"><input type="checkbox" name="f5" value="c"><span class="bu">C</span><span>Im „temporären Chat“ speichert der Anbieter gar nichts.</span></label>
+      <label class="option"><input type="checkbox" name="f5" value="d"><span class="bu">D</span><span>Die Übermittlung in die USA ist derzeit erlaubt (EU-US Data Privacy Framework), rechtlich aber weiter umstritten.</span></label>
+      <label class="option"><input type="checkbox" name="f5" value="e"><span class="bu">E</span><span>Habe ich das Training abgeschaltet, darf ich Azubi-Daten eingeben.</span></label>
+      <div class="erklaerung">
+        <div class="urteil"></div>
+        <p>Die KI rechnet in <strong>Rechenzentren des Anbieters</strong>, nicht auf Ihrem Gerät. <strong>B und E sind Fallen:</strong> Weder EU-Standort noch abgeschaltetes Training ersetzen den <strong>Vertrag zur Auftragsverarbeitung (AVV)</strong> mit der Schule. Auch gelöschte oder „temporäre“ Chats können dort noch eine Zeit lang liegen. Gegen das Data Privacy Framework läuft ein Verfahren beim EuGH. Dienstlich nur freigegebene Tools nutzen.</p>
+        <div class="merke ds">Postkarten-Regel: Schreiben Sie nur hinein, was auch auf einer Postkarte stehen dürfte.</div>
+      </div>
+    </fieldset>
+  </section>
+
+  <!-- ================= FRAGE 6: KONTEXT, DER GEHT ================= -->
+  <section class="folie frage-folie" data-teil="Datenschutz" aria-labelledby="t6">
+    <div class="kopfzeile">
+      <div>
+        <span class="thema ds"><svg class="ico"><use href="#i-lock"/></svg> Datenschutz: Kontext, der geht</span>
+        <div class="situation">Mehr Kontext gibt bessere Ergebnisse. Aber <strong>welcher</strong> Kontext ist erlaubt?</div>
+      </div>
+      <figure class="szene" role="img" aria-label="Drei Azubis mit Kochmützen. Grüne Etiketten: Köche 1. Ausbildungsjahr, Lernfeld, Sprachstand. Ein rotes, durchgestrichenes Etikett mit Name und Ausbildungsbetrieb."><svg viewBox="0 0 320 200"><use href="#s-kontext"/></svg></figure>
+    </div>
+    <fieldset class="frage" data-richtig="a,b,e" data-multi>
+      <legend id="t6" tabindex="-1">Was dürfen Sie eingeben?</legend>
+      <span class="mehrfach">Mehrere Antworten richtig</span>
+      <label class="option"><input type="checkbox" name="f6" value="a"><span class="bu">A</span><span>„Bäcker:innen, 1. Ausbildungsjahr, teils Deutsch als Zweitsprache, Thema Hefeteige.“</span></label>
+      <label class="option"><input type="checkbox" name="f6" value="b"><span class="bu">B</span><span>Ihr eigenes Arbeitsblatt als Vorlage: „Gestalte es im gleichen Stil.“</span></label>
+      <label class="option"><input type="checkbox" name="f6" value="c"><span class="bu">C</span><span>Berichtsheft-Einträge, Namen ersetzt durch „Azubi 1–24“. Betrieb und Erlebnisse stehen noch drin.</span></label>
+      <label class="option"><input type="checkbox" name="f6" value="d"><span class="bu">D</span><span>Die Speisenkalkulation aus dem Ausbildungsbetrieb, die ein Azubi mitgebracht hat.</span></label>
+      <label class="option"><input type="checkbox" name="f6" value="e"><span class="bu">E</span><span>„Ein Azubi tut sich schwer mit dem Dreisatz beim Umrechnen von Rezepturen. Gib mir 5 Übungsideen.“</span></label>
+      <label class="option"><input type="checkbox" name="f6" value="f"><span class="bu">F</span><span>Ein Foto vom Prüfungsbuffet der Klasse, auf dem einige Azubis im Hintergrund zu sehen sind, damit die KI daraus eine Bewertungsvorlage erstellt.</span></label>
+      <div class="erklaerung">
+        <div class="urteil"></div>
+        <p><strong>C ist die Falle:</strong> Ohne Namen sind die Einträge nur <strong>pseudonymisiert</strong>, nicht anonym. Über Liste, Betrieb und Erlebnisse bleiben die Azubis erkennbar, also gilt die DSGVO voll. <strong>D</strong> enthält Geschäftsgeheimnisse. <strong>F</strong> zeigt erkennbare Personen, und Fotos sind personenbezogene Daten. Erlaubt ist Kontext über <strong>Beruf, Klasse, Thema und Lernbedarf</strong>, ohne Person.</p>
+        <div class="sogehts"><svg class="ico"><use href="#i-check"/></svg> Statt echter Daten:</div>
+        <span class="prompt">Schreibe 3 erfundene Berichtsheft-Einträge eines Koch-Azubis mit typischen Fehlern, dazu Musterlösungen.</span>
+        <div class="merke ds">Faustregel: Könnte jemand im Betrieb erkennen, um wen es geht? Dann weglassen.</div>
+      </div>
+    </fieldset>
+  </section>
+
+  <!-- ================= ABSCHLUSS ================= -->
+  <section class="folie" id="ende" aria-labelledby="tE">
+    <div class="zwei">
+      <div>
+        <h2 id="tE" tabindex="-1">Ihr Ergebnis</h2>
+        <div class="ergebnis-box" id="ergebnis" aria-live="polite"></div>
+        <div id="wiederholen-bereich" hidden>
+          <button type="button" class="btn zweit" id="wiederholen">↺ Falsche Fragen wiederholen</button>
+        </div>
+        <div id="pdf-bereich" hidden>
+          <label class="feld" for="name">Ihr Name für das Handout</label>
+          <input type="text" id="name" autocomplete="name" placeholder="z. B. Maria Schmidt">
+          <p class="hinweistext">Ihr Name bleibt auf Ihrem Gerät.</p>
+          <p class="meldung" id="meldung" role="alert"></p>
+          <button type="button" class="btn" id="pdf-btn"><svg class="ico"><use href="#i-pdf"/></svg> Handout als PDF erstellen</button>
+          <p class="hinweistext" style="margin-top:.7rem">Im Druckfenster „Als PDF speichern“ wählen.</p>
+        </div>
+      </div>
+      <figure class="szene" role="img" aria-label="Lehrkraft mit Kochmütze neben einer Urkunde: Prompting-Kurs bestanden, mit Medaille und Konfetti."><svg viewBox="0 0 320 200"><use href="#s-ziel"/></svg></figure>
+    </div>
+  </section>
+</main>
+
+<nav class="navi js-only" aria-label="Navigation im Kurs">
+  <button type="button" class="btn zweit" id="zurueck">← Zurück</button>
+  <button type="button" class="btn" id="weiter">Weiter →</button>
+</nav>
+
+<!-- =====================================================================
+     PDF „HOW TO PROMPT“ – einseitiges Handout (A4)
+     ===================================================================== -->
+<div class="handout-wrap" id="handout-wrap">
+  <p class="handout-vorschau-titel">Ihr Handout „How to prompt“</p>
+  <section id="handout" aria-label="Handout How to prompt">
+    <div class="h-kopf">
+      <div>
+        <h2>How to prompt</h2>
+        <div class="unter">KI-Spickzettel für Lehrkräfte in Gastronomie &amp; Lebensmittelhandwerk<br>fobizz · ChatGPT · Claude · Gemini &amp; Co.</div>
+      </div>
+      <div class="h-zertifikat">
+        <b><svg class="ico"><use href="#i-check"/></svg> Prompting-Kurs bestanden</b>
+        <div class="h-zeile">Name: <span class="h-linie" id="h-name"></span></div>
+        <div class="h-zeile">Datum: <span class="h-linie" id="h-datum"></span></div>
+      </div>
+    </div>
+
+    <div class="h-bauplan">
+      <h3><svg class="ico"><use href="#i-list"/></svg> So bauen Sie einen guten Prompt: die 4 W</h3>
+      <div class="h-w">
+        <div class="w1"><b>WER?</b>Beruf, Ausbildungsjahr, Sprachstand<i>„Bäcker:innen, 1. AJ, teils DaZ“</i></div>
+        <div class="w2"><b>WAS?</b>klare Aufgabe mit Thema<i>„Erstelle 8 Aufgaben zum Umrechnen von Rezepturen“</i></div>
+        <div class="w3"><b>WIE?</b>Anzahl, Aufbau, Format<i>„von leicht nach schwer, als Word-Datei, A4, Lösungen S. 2“</i></div>
+        <div class="w4"><b>WOFÜR?</b>Ziel, Lernfeld, Einsatz<i>„zur Wiederholung vor der Prüfung“</i></div>
+      </div>
+      <div class="h-beispielprompt"><strong>Fertiger Prompt:</strong> <span class="w2">Erstelle 8 Aufgaben zum Umrechnen von Rezepturen (Dreisatz, Bäckerprozente)</span> <span class="w1">für Bäcker:innen im 1. Ausbildungsjahr, teils Deutsch als Zweitsprache,</span> <span class="w3">von leicht nach schwer, als Word-Datei (.docx), DIN A4, Arial 12, Lösungen auf Seite 2,</span> <span class="w4">zur Wiederholung vor der Prüfung.</span></div>
+      <div class="h-ohne"><strong>Statt:</strong> „Aufgaben Rezeptur umrechnen.“ → Die KI muss raten.</div>
+      <div class="h-tipps">
+        <span>+ Beispielaufgabe mitgeben</span><span>+ „Stelle mir zuerst 3 Rückfragen“</span><span>+ Format genau beschreiben</span><span>+ Muster mit Schullogo hochladen</span><span>↺ im selben Chat nachbessern</span><span>✔ Fakten selbst prüfen</span>
+      </div>
+    </div>
+
+    <div class="h-grid h-g2">
+      <div class="h-feld gut">
+        <h3><svg class="ico"><use href="#i-check"/></svg> Kontext, der geht</h3>
+        <ul>
+          <li>Beruf, Ausbildungsjahr, Klassenart, Sprachstand</li>
+          <li>Lernfeld, Thema, Vorwissen</li>
+          <li>eigene Materialien als Vorlage (ohne Personendaten)</li>
+          <li>Lernbedarf ohne Person: „ein Azubi, der …“</li>
+        </ul>
+      </div>
+      <div class="h-feld nein">
+        <h3><svg class="ico"><use href="#i-x"/></svg> Niemals eingeben</h3>
+        <ul>
+          <li>Namen, Fotos, Noten, Berichtshefte von Azubis</li>
+          <li>auch nicht „pseudonymisiert“ (Azubi 1, 2 …)</li>
+          <li>Gesundheitsinfos; Betrieb + Merkmal</li>
+          <li>interne Rezepturen, Kalkulationen, Preise von Betrieben</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="h-grid h-g3b">
+      <div class="h-feld blau">
+        <h3><svg class="ico"><use href="#i-lock"/></svg> Wo landen Ihre Daten?</h3>
+        <ul>
+          <li>in Rechenzentren des Anbieters, oft in den USA</li>
+          <li>im Verlauf gespeichert, teils auch nach dem Löschen</li>
+          <li>Privat-Konto (auch bezahlt): kein AVV mit der Schule</li>
+          <li>dienstlich nur freigegebene Tools nutzen</li>
+        </ul>
+      </div>
+      <div class="h-feld">
+        <h3><svg class="ico"><use href="#i-quiz"/></svg> Welche KI nehme ich?</h3>
+        <ul>
+          <li>zweitrangig, Hauptsache, sie spart Ihnen Arbeit</li>
+          <li>schulisches fobizz: datenschutzkonform, für das meiste ausreichend</li>
+          <li>Programme können Unterschiedliches gut: Kolleg:innen fragen</li>
+          <li>Gratis: Limits · Bezahlt: mehr Nutzung, stärkere Modelle, Projekte</li>
+        </ul>
+      </div>
+      <div class="h-feld">
+        <h3><svg class="ico"><use href="#i-pdf"/></svg> Word-Datei &amp; Zeit</h3>
+        <ul>
+          <li>Muster mit Schullogo, Kopf- und Fußzeile einmal vorgeben: alle Blätter einheitlich</li>
+          <li>„als Word-Datei“ verlangen, im Chat anpassen, herunterladen, Aufgaben selbst streichen</li>
+          <li>Text: Sekunden · Datei: ca. 1–2 Min. · Recherche: Minuten</li>
+          <li>Zeit sparen: 4 W von Anfang an, Datei erst zum Schluss</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="h-fuss">
+      <span class="h-merk">Merksatz: KI liefert den Entwurf, Sie haben das letzte Wort.</span>
+      <span>E-Learning „Gut gefragt ist halb gekocht“</span>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var BESTEHEN=5;
+  var folien=[].slice.call(document.querySelectorAll('.folie'));
+  var fragen=[].slice.call(document.querySelectorAll('fieldset.frage'));
+  var zurueck=document.getElementById('zurueck'), weiter=document.getElementById('weiter');
+  var handoutWrap=document.getElementById('handout-wrap');
+  var stand=fragen.map(function(){ return {geprueft:false, richtig:false}; });
+  var akt=0;
+
+  /* Prüfen-Knopf + Hinweis je Frage einfügen */
+  fragen.forEach(function(f,i){
+    var zeile=document.createElement('div'); zeile.className='zeile-btn js-only';
+    zeile.innerHTML='<button type="button" class="btn">Antwort prüfen</button><span class="hinweis-fehlt" aria-live="polite"></span>';
+    f.insertBefore(zeile,f.querySelector('.erklaerung'));
+    zeile.querySelector('button').addEventListener('click',function(){ pruefe(i); });
+  });
+
+  function richtigeWerte(f){ return f.dataset.richtig.split(','); }
+  function pruefe(i){
+    var f=fragen[i], hinweis=f.querySelector('.hinweis-fehlt');
+    var gew=[].slice.call(f.querySelectorAll('input:checked')).map(function(x){return x.value;});
+    if(!gew.length){ hinweis.textContent='Bitte zuerst ankreuzen.'; return; }
+    hinweis.textContent='';
+    var soll=richtigeWerte(f);
+    var ok=gew.length===soll.length && gew.every(function(v){return soll.indexOf(v)>-1;});
+    stand[i]={geprueft:true,richtig:ok};
+    f.classList.add('gesperrt');
+    f.querySelectorAll('.option').forEach(function(o){
+      var inp=o.querySelector('input'); inp.disabled=true;
+      var istRichtig=soll.indexOf(inp.value)>-1, m=document.createElement('span'); m.className='marke';
+      if(istRichtig){ o.classList.add('ist-richtig'); m.textContent='✔ richtig'; o.appendChild(m); }
+      else if(inp.checked){ o.classList.add('ist-falsch'); m.textContent='✖ falsch'; o.appendChild(m); }
+    });
+    f.querySelector('.zeile-btn button').disabled=true;
+    var e=f.querySelector('.erklaerung');
+    e.classList.add('offen'); e.classList.toggle('richtig',ok); e.classList.toggle('falsch',!ok);
+    e.querySelector('.urteil').textContent=ok?'✔ Richtig!':(f.hasAttribute('data-multi')?'✖ Nicht ganz. Die grün markierten Antworten sind richtig.':'✖ Nicht ganz. Die grün markierte Antwort ist richtig.');
+    e.setAttribute('tabindex','-1'); e.focus();
+    navUpdate();
+  }
+  function zuruecksetzen(i){
+    var f=fragen[i]; stand[i]={geprueft:false,richtig:false};
+    f.classList.remove('gesperrt');
+    f.querySelectorAll('.option').forEach(function(o){
+      o.classList.remove('ist-richtig','ist-falsch'); var m=o.querySelector('.marke'); if(m) m.remove();
+      var inp=o.querySelector('input'); inp.disabled=false; inp.checked=false;
+    });
+    f.querySelector('.zeile-btn button').disabled=false;
+    f.querySelector('.erklaerung').classList.remove('offen','richtig','falsch');
+  }
+
+  function frageIndex(n){ return fragen.indexOf(folien[n].querySelector('fieldset.frage')); }
+  function navUpdate(){
+    var fi=frageIndex(akt);
+    zurueck.disabled=(akt===0);
+    weiter.style.visibility=(akt===folien.length-1)?'hidden':'visible';
+    weiter.disabled=(fi>-1 && !stand[fi].geprueft);
+    weiter.textContent=akt===0?"Los geht's →":(akt===folien.length-2?'Zum Ergebnis →':'Weiter →');
+  }
+  function zeige(n,fokus){
+    akt=Math.max(0,Math.min(folien.length-1,n));
+    folien.forEach(function(f,i){ f.hidden=(i!==akt); });
+    var fi=frageIndex(akt), ende=(akt===folien.length-1);
+    handoutWrap.hidden=!(ende && bestanden());
+    var p=Math.round(akt/(folien.length-1)*100);
+    document.getElementById('balken').style.width=p+'%';
+    document.querySelector('.balken').setAttribute('aria-valuenow',p);
+    var teil=folien[akt].dataset.teil;
+    document.getElementById('schritt-text').textContent= akt===0?'Start':(fi>-1?'Frage '+(fi+1)+' von '+fragen.length+(teil?' · '+teil:''):'Ergebnis');
+    if(ende) zeigeErgebnis();
+    navUpdate(); window.scrollTo(0,0);
+    if(fokus){ var h=folien[akt].querySelector('h1,h2,legend'); if(h) h.focus({preventScroll:true}); }
+  }
+  zurueck.addEventListener('click',function(){ zeige(akt-1,true); });
+  weiter.addEventListener('click',function(){ if(!weiter.disabled) zeige(akt+1,true); });
+  document.addEventListener('keydown',function(e){
+    var t=e.target.tagName; if(t==='INPUT'||t==='TEXTAREA'||t==='BUTTON') return;
+    if(e.key==='ArrowRight' && !weiter.disabled) zeige(akt+1,true);
+    if(e.key==='ArrowLeft') zeige(akt-1,true);
+  });
+
+  function anzahlRichtig(){ return stand.filter(function(s){return s.richtig;}).length; }
+  function bestanden(){ return anzahlRichtig()>=BESTEHEN; }
+  function zeigeErgebnis(){
+    var n=anzahlRichtig(), offen=stand.filter(function(s){return !s.geprueft;}).length, box=document.getElementById('ergebnis');
+    var ok=bestanden();
+    box.className='ergebnis-box '+(ok?'ok':'nok');
+    box.innerHTML= ok
+      ? '<strong>'+n+' von '+fragen.length+' richtig: bestanden!</strong><br>Tragen Sie jetzt Ihren Namen ein.'
+      : '<strong>'+n+' von '+fragen.length+' richtig.</strong> Zum Bestehen brauchen Sie '+BESTEHEN+'.'+(offen?' Es sind noch '+offen+' Fragen offen.':'')+'<br>Kein Problem: Wiederholen Sie die falsch beantworteten Fragen.';
+    document.getElementById('pdf-bereich').hidden=!ok;
+    document.getElementById('wiederholen-bereich').hidden=ok;
+    handoutWrap.hidden=!ok;
+  }
+  document.getElementById('wiederholen').addEventListener('click',function(){
+    var erste=-1;
+    stand.forEach(function(s,i){ if(!s.richtig){ zuruecksetzen(i); if(erste<0) erste=i; } });
+    if(erste>-1) zeige(folien.indexOf(fragen[erste].closest('.folie')),true);
+  });
+
+  /* Name -> Handout, PDF */
+  var nameFeld=document.getElementById('name');
+  document.getElementById('h-datum').textContent=new Date().toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+  nameFeld.addEventListener('input',function(){ document.getElementById('h-name').textContent=nameFeld.value.trim(); });
+  document.getElementById('pdf-btn').addEventListener('click',function(){
+    var meldung=document.getElementById('meldung'); meldung.textContent='';
+    if(!bestanden()){ meldung.textContent='Bitte zuerst mindestens '+BESTEHEN+' Fragen richtig beantworten.'; return; }
+    if(!nameFeld.value.trim()){ meldung.textContent='Bitte tragen Sie Ihren Namen ein.'; nameFeld.focus(); return; }
+    document.getElementById('h-name').textContent=nameFeld.value.trim();
+    window.print();
+  });
+
+  zeige(0,false);
+})();
+</script>
+</body>
+</html>
